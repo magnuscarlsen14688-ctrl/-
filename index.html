@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وصفات دليلك - أكبر موقع عربي للوصفات الغذائية</title>
+    <meta name="description" content="موقع شامل للوصفات الغذائية العربية والعالمية مع خطوات تفصيلية، مكونات، وقت التحضير، والتقييمات">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            700: '#a16207',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        'cairo': ['Cairo', 'sans-serif'],
+                        'tajawal': ['Tajawal', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        .rtl-grid {
+            direction: rtl;
+        }
+        .recipe-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .category-tag {
+            transition: background-color 0.2s ease;
+        }
+        .ingredient-checkbox:checked + span {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        .difficulty-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800 font-cairo">
+    <!-- شريط التنقل العلوي -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- الشعار -->
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-utensils text-white text-xl"></i>
+                    </div>
+                    <a href="#home" class="text-2xl font-bold text-primary-700 hover:text-primary-600 transition-colors">وصفات<span class="text-primary-500">.دليلك</span></a>
+                </div>
+
+                <!-- قائمة التنقل -->
+                <ul id="navMenu" class="hidden md:flex items-center space-x-6 space-x-reverse"></ul>
+
+                <!-- زر القائمة المتنقلة -->
+                <button id="mobileMenuBtn" class="md:hidden text-gray-600 hover:text-primary-600">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- القائمة المتنقلة -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-100">
+                <ul id="mobileNavMenu" class="space-y-3 mt-3"></ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- محتوى الصفحة الرئيسي -->
+    <main>
+        <!-- قسم البطل (Hero) -->
+        <section id="home" class="bg-gradient-to-l from-primary-50 to-white py-12 md:py-20">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="rtl-grid">
+                        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">اكتشف عالم النكهات مع <span class="text-primary-600">وصفات دليلك</span></h1>
+                        <p class="text-lg text-gray-600 mb-6">أكبر مكتبة عربية للوصفات الغذائية مع خطوات تفصيلية، مقادير دقيقة، ونصائح احترافية لتحقيق أفضل النتائج</p>
+                        
+                        <!-- شريط البحث -->
+                        <div class="bg-white rounded-lg shadow-md p-2 flex mb-6">
+                            <input type="text" placeholder="ابحث عن وصفة (مثال: كبسة، معكرونة، حلويات)" class="flex-grow px-4 py-3 outline-none text-gray-700" id="searchInput">
+                            <button class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-md transition-colors flex items-center" id="searchBtn">
+                                <i class="fas fa-search ml-2"></i>
+                                بحث
+                            </button>
+                        </div>
+
+                        <!-- فئات سريعة -->
+                        <div class="flex flex-wrap gap-2" id="quickCategories"></div>
+                    </div>
+                    <div>
+                        <img src="https://picsum.photos/600/400?random=1" alt="طاهٍ محترف يعد طبقاً شهياً" class="rounded-xl shadow-lg w-full h-auto object-cover">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم الفئات -->
+        <section id="categories" class="py-12 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-10 text-gray-900">تصفح حسب الفئة</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="categoriesGrid"></div>
+            </div>
+        </section>
+
+        <!-- قسم الوصفات المميزة -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">وصفات مميزة</h2>
+                    <a href="#all-recipes" class="text-primary-600 hover:text-primary-700 font-medium flex items-center">
+                        عرض الكل
+                        <i class="fas fa-arrow-left mr-2"></i>
+                    </a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="featuredRecipes"></div>
+            </div>
+        </section>
+
+        <!-- قسم الوصفات الجديدة -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-8 text-gray-900">أحدث الوصفات</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="newRecipes"></div>
+            </div>
+        </section>
+
+        <!-- قسم نصائح الطبخ -->
+        <section class="py-12 bg-primary-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-10 text-gray-900">نصائح واحترافات</h2>
+                <div class="grid md:grid-cols-3 gap-6" id="cookingTips"></div>
+            </div>
+        </section>
+
+        <!-- قسم كيفية الاستخدام -->
+        <section id="how-it-works" class="py-12 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold text-center mb-10 text-gray-900">كيفية استخدام الموقع</h2>
+                <div class="grid md:grid-cols-3 gap-8" id="howItWorks"></div>
+            </div>
+        </section>
+
+        <!-- قسم الاشتراك في النشرة البريدية -->
+        <section class="py-12 bg-gradient-to-l from-primary-100 to-primary-50">
+            <div class="container mx-auto px-4">
+                <div class="max-w-2xl mx-auto text-center">
+                    <h2 class="text-3xl font-bold mb-4 text-gray-900">اشترك في نشرتنا البريدية</h2>
+                    <p class="text-gray-600 mb-6">احصل على وصفات جديدة ونصائح طبخ حصرية أسبوعياً مباشرة إلى بريدك الإلكتروني</p>
+                    <form id="newsletterForm" class="flex flex-col sm:flex-row gap-3">
+                        <input type="email" placeholder="بريدك الإلكتروني" required class="flex-grow px-4 py-3 rounded-md border border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition" id="newsletterEmail">
+                        <button type="submit" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-md font-medium transition-colors">
+                            اشتراك
+                        </button>
+                    </form>
+                    <p class="text-sm text-gray-500 mt-4">بالاشتراك أنت توافق على <a href="#privacy" class="text-primary-600 hover:underline">سياسة الخصوصية</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <!-- معلومات الموقع -->
+                <div>
+                    <div class="flex items-center space-x-2 space-x-reverse mb-4">
+                        <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-utensils text-white text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold">وصفات<span class="text-primary-400">.دليلك</span></span>
+                    </div>
+                    <p class="text-gray-400 mb-4">أكبر منصة عربية للوصفات الغذائية، نهدف إلى نشر ثقافة الطبخ الصحي واللذيذ في العالم العربي.</p>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- روابط سريعة -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-white">روابط سريعة</h3>
+                    <ul id="quickLinks" class="space-y-2"></ul>
+                </div>
+
+                <!-- فئات شائعة -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-white">فئات شائعة</h3>
+                    <ul id="popularCategories" class="space-y-2"></ul>
+                </div>
+
+                <!-- معلومات الاتصال -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4 text-white">اتصل بنا</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-envelope ml-3 text-primary-400"></i>
+                            <span>info@wasfat.dalilak.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-phone ml-3 text-primary-400"></i>
+                            <span>+966 123 456 789</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-map-marker-alt ml-3 text-primary-400"></i>
+                            <span>الرياض، المملكة العربية السعودية</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- حقوق النشر -->
+            <div class="border-t border-gray-800 pt-6 mt-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 text-sm mb-4 md:mb-0">© 2023 وصفات دليلك. جميع الحقوق محفوظة.</p>
+                    <ul id="footerLegal" class="flex flex-wrap gap-4 text-sm"></ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نموذج تسجيل الدخول (مخفى) -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900">تسجيل الدخول</h3>
+                <button id="closeLoginModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">البريد الإلكتروني</label>
+                    <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">كلمة المرور</label>
+                    <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-md focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition">
+                </div>
+                <button type="submit" class="w-full bg-primary-600 hover:bg-primary-700 text-white py-3 rounded-md font-medium transition-colors mb-4">
+                    تسجيل الدخول
+                </button>
+                <div class="text-center">
+                    <a href="#forgot-password" class="text-primary-600 hover:text-primary-700 text-sm">نسيت كلمة المرور؟</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- البيانات والوظائف -->
+    <script>
+        // البيانات الأساسية
+        const navigationData = [
+            { "id": "home", "label": "الرئيسية", "icon": "fas fa-home" },
+            { "id": "categories", "label": "الفئات", "icon": "fas fa-th-large" },
+            { "id": "recipes", "label": "الوصفات", "icon": "fas fa-book-open" },
+            { "id": "tips", "label": "نصائح", "icon": "fas fa-lightbulb" },
+            { "id": "about", "label": "عن الموقع", "icon": "fas fa-info-circle" },
+            { "id": "contact", "label": "اتصل بنا", "icon": "fas fa-envelope" }
+        ];
+
+        const categoriesData = [
+            { "id": "arabic", "label": "أطباق عربية", "icon": "fas fa-globe-asia", "count": 245, "color": "bg-red-100 text-red-800" },
+            { "id": "asian", "label": "أطباق آسيوية", "icon": "fas fa-utensil-spoon", "count": 178, "color": "bg-yellow-100 text-yellow-800" },
+            { "id": "italian", "label": "إيطالية", "icon": "fas fa-pizza-slice", "count": 156, "color": "bg-green-100 text-green-800" },
+            { "id": "desserts", "label": "حلويات", "icon": "fas fa-ice-cream", "count": 312, "color": "bg-pink-100 text-pink-800" },
+            { "id": "healthy", "label": "صحية", "icon": "fas fa-heart", "count": 189, "color": "bg-blue-100 text-blue-800" },
+            { "id": "quick", "label": "سريعة", "icon": "fas fa-bolt", "count": 267, "color": "bg-purple-100 text-purple-800" },
+            { "id": "vegetarian", "label": "نباتية", "icon": "fas fa-leaf", "count": 134, "color": "bg-emerald-100 text-emerald-800" },
+            { "id": "seafood", "label": "مأكولات بحرية", "icon": "fas fa-fish", "count": 98, "color": "bg-cyan-100 text-cyan-800" },
+            { "id": "meat", "label": "لحوم", "icon": "fas fa-drumstick-bite", "count": 201, "color": "bg-orange-100 text-orange-800" },
+            { "id": "breakfast", "label": "فطور", "icon": "fas fa-egg", "count": 167, "color": "bg-amber-100 text-amber-800" },
+            { "id": "drinks", "label": "مشروبات", "icon": "fas fa-glass-whiskey", "count": 89, "color": "bg-teal-100 text-teal-800" },
+            { "id": "baking", "label": "معجنات", "icon": "fas fa-bread-slice", "count": 143, "color": "bg-brown-100 text-brown-800" }
+        ];
+
+        const quickCategoriesData = [
+            { "label": "سريعة التحضير", "color": "bg-purple-100 text-purple-800" },
+            { "label": "صحية", "color": "bg-green-100 text-green-800" },
+            { "label": "حلويات", "color": "bg-pink-100 text-pink-800" },
+            { "label": "عربية", "color": "bg-red-100 text-red-800" },
+            { "label": "نباتية", "color": "bg-emerald-100 text-emerald-800" }
+        ];
+
+        const featuredRecipesData = [
+            {
+                "id": "recipe1",
+                "title": "كبسة دجاج بالطريقة التقليدية",
+                "description": "أشهر الأطباق السعودية بطعم غني وتوابل مميزة",
+                "image": "https://picsum.photos/400/300?random=2",
+                "prepTime": 45,
+                "cookTime": 60,
+                "servings": 6,
+                "difficulty": "medium",
+                "rating": 4.8,
+                "category": "arabic"
+            },
+            {
+                "id": "recipe2",
+                "title": "معكرونة كاربونارا الأصلية",
+                "description": "وصفة إيطالية كلاسيكية بصلصة كريمية ولحم مقدد",
+                "image": "https://picsum.photos/400/300?random=3",
+                "prepTime": 20,
+                "cookTime": 25,
+                "servings": 4,
+                "difficulty": "easy",
+                "rating": 4.6,
+                "category": "italian"
+            },
+            {
+                "id": "recipe3",
+                "title": "تشيز كيك بالتوت الطازج",
+                "description": "حلوى كريمية مع طبقة توت حمراء شهية",
+                "image": "https://picsum.photos/400/300?random=4",
+                "prepTime": 30,
+                "cookTime": 50,
+                "servings": 8,
+                "difficulty": "medium",
+                "rating": 4.9,
+                "category": "desserts"
+            }
+        ];
+
+        const newRecipesData = [
+            {
+                "id": "new1",
+                "title": "سلطة كينوا بالخضار المشوية",
+                "image": "https://picsum.photos/300/200?random=5",
+                "prepTime": 25,
+                "rating": 4.5,
+                "category": "healthy"
+            },
+            {
+                "id": "new2",
+                "title": "سوشي السلمون النيء",
+                "image": "https://picsum.photos/300/200?random=6",
+                "prepTime": 40,
+                "rating": 4.7,
+                "category": "asian"
+            },
+            {
+                "id": "new3",
+                "title": "شوربة العدس بالخضار",
+                "image": "https://picsum.photos/300/200?random=7",
+                "prepTime": 35,
+                "rating": 4.4,
+                "category": "vegetarian"
+            },
+            {
+                "id": "new4",
+                "title": "براونيز الشوكولاتة الداكنة",
+                "image": "https://picsum.photos/300/200?random=8",
+                "prepTime": 20,
+                "rating": 4.8,
+                "category": "desserts"
+            }
+        ];
+
+        const cookingTipsData = [
+            {
+                "title": "تتبيل اللحوم",
+                "description": "دائماً اتركي اللحوم تتخلل بالتتبيلة لمدة لا تقل عن ساعتين في الثلاجة لتحصلي على نكهة أعمق",
+                "icon": "fas fa-clock"
+            },
+            {
+                "title": "تقطيع الخضار",
+                "title": "تقطيع الخضار",
+                "description": "احرصي على تقطيع الخضار بنفس الحجم لضمان نضجها بشكل متساوي أثناء الطهي",
+                "icon": "fas fa-cut"
+            },
+            {
+                "title": "ضبط حرارة الفرن",
+                "description": "قومي بتسخين الفرن مسبقاً قبل وضع الأطباق لضمان نتائج مثالية في الخبز والتحمير",
+                "icon": "fas fa-thermometer-half"
+            }
+        ];
+
+        const howItWorksData = [
+            {
+                "step": "١",
+                "title": "ابحث عن الوصفة",
+                "description": "استخدم محرك البحث أو تصفح الفئات للعثور على الوصفة المطلوبة",
+                "icon": "fas fa-search"
+            },
+            {
+                "step": "٢",
+                "title": "اطلع على التفاصيل",
+                "description": "شاهد المكونات، خطوات التحضير، الوقت المطلوب، والصورة التوضيحية",
+                "icon": "fas fa-book-open"
+            },
+            {
+                "step": "٣",
+                "title": "ابدأ الطهي",
+                "description": "اتبع الخطوات خطوة بخطوة مع مؤقت مدمج وتقييم للوصفة",
+                "icon": "fas fa-utensils"
+            }
+        ];
+
+        const quickLinksData = [
+            { "label": "عن الموقع", "href": "#about" },
+            { "label": "اتصل بنا", "href": "#contact" },
+            { "label": "المدونة", "href": "#blog" },
+            { "label": "الشروط والأحكام", "href": "#terms" },
+            { "label": "الأسئلة الشائعة", "href": "#faq" },
+            { "label": "خطط الأسعار", "href": "#pricing" }
+        ];
+
+        const popularCategoriesData = [
+            { "label": "أطباق عربية", "href": "#arabic", "count": 245 },
+            { "label": "حلويات", "href": "#desserts", "count": 312 },
+            { "label": "وصفات صحية", "href": "#healthy", "count": 189 },
+            { "label": "وصفات سريعة", "href": "#quick", "count": 267 },
+            { "label": "مشروبات", "href": "#drinks", "count": 89 }
+        ];
+
+        const footerLegalData = [
+            { "label": "سياسة الخصوصية", "href": "#privacy" },
+            { "label": "شروط الاستخدام", "href": "#terms" },
+            { "label": "إخلاء المسؤولية", "href": "#disclaimer" },
+            { "label": "ملفات تعريف الارتباط", "href": "#cookies" }
+        ];
+
+        // دوال التصيير
+        function renderNavigation(items) {
+            return items.map(item => `
+                <li>
+                    <a href="#${item.id}" class="flex items-center text-gray-700 hover:text-primary-600 transition-colors font-medium py-2 px-3 rounded-md hover:bg-gray-50">
+                        <i class="${item.icon} ml-2"></i>
+                        ${item.label}
+                    </a>
+                </li>
+            `).join("");
+        }
+
+        function renderCategories(items) {
+            return items.map(item => `
+                <a href="#category-${item.id}" class="category-card block bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md transition-shadow">
+                    <div class="w-16 h-16 ${item.color.split(' ')[0]} rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="${item.icon} text-2xl ${item.color.split(' ')[1]}"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 mb-1">${item.label}</h3>
+                    <p class="text-sm text-gray-500">${item.count} وصفة</p>
+                </a>
+            `).join("");
+        }
+
+        function renderQuickCategories(items) {
+            return items.map(item => `
+                <a href="#category-${item.label}" class="px-4 py-2 rounded-full ${item.color} font-medium text-sm hover:opacity-90 transition-opacity">
+                    ${item.label}
+                </a>
+            `).join("");
+        }
+
+        function renderFeaturedRecipes(items) {
+            return items.map(recipe => `
+                <div class="recipe-card bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="relative">
+                        <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-48 object-cover" loading="lazy">
+                        <div class="absolute top-3 left-3">
+                            <span class="px-3 py-1 bg-white bg-opacity-90 rounded-full text-sm font-medium">
+                                ${getDifficultyLabel(recipe.difficulty)}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-xl font-bold text-gray-900">${recipe.title}</h3>
+                            <div class="flex items-center bg-primary-50 text-primary-700 px-2 py-1 rounded">
+                                <i class="fas fa-star ml-1"></i>
+                                <span>${recipe.rating}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">${recipe.description}</p>
+                        <div class="flex justify-between text-sm text-gray-500 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-clock ml-2"></i>
+                                <span>${recipe.prepTime} دقيقة</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-users ml-2"></i>
+                                <span>${recipe.servings} أشخاص</span>
+                            </div>
+                        </div>
+                        <button class="w-full bg-primary-500 hover:bg-primary-600 text-white py-2 rounded-md font-medium transition-colors view-recipe-btn" data-id="${recipe.id}">
+                            <i class="fas fa-book-open ml-2"></i>
+                            مشاهدة الوصفة
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderNewRecipes(items) {
+            return items.map(recipe => `
+                <div class="recipe-card bg-white rounded-lg shadow-sm overflow-hidden">
+                    <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-40 object-cover" loading="lazy">
+                    <div class="p-4">
+                        <h3 class="font-bold text-gray-900 mb-2">${recipe.title}</h3>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-clock ml-1"></i>
+                                <span>${recipe.prepTime} دقيقة</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-500 ml-1"></i>
+                                <span class="text-sm font-medium">${recipe.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderCookingTips(items) {
+            return items.map(tip => `
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="${tip.icon} text-primary-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">${tip.title}</h3>
+                    <p class="text-gray-600">${tip.description}</p>
+                </div>
+            `).join("");
+        }
+
+        function renderHowItWorks(items) {
+            return items.map(item => `
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold">
+                        ${item.step}
+                    </div>
+                    <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="${item.icon} text-primary-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">${item.title}</h3>
+                    <p class="text-gray-600">${item.description}</p>
+                </div>
+            `).join("");
+        }
+
+        function renderQuickLinks(items) {
+            return items.map(item => `
+                <li>
+                    <a href="${item.href}" class="text-gray-400 hover:text-white transition-colors">
+                        ${item.label}
+                    </a>
+                </li>
+            `).join("");
+        }
+
+        function renderPopularCategories(items) {
+            return items.map(item => `
+                <li class="flex justify-between items-center">
+                    <a href="${item.href}" class="text-gray-400 hover:text-white transition-colors">
+                        ${item.label}
+                    </a>
+                    <span class="text-gray-500 text-sm">${item.count}</span>
+                </li>
+            `).join("");
+        }
+
+        function renderFooterLegal(items) {
+            return items.map(item => `
+                <li>
+                    <a href="${item.href}" class="text-gray-400 hover:text-white transition-colors">
+                        ${item.label}
+                    </a>
+                </li>
+            `).join("");
+        }
+
+        // دوال مساعدة
+        function getDifficultyLabel(difficulty) {
+            const labels = {
+                "easy": "سهلة",
+                "medium": "متوسطة",
+                "hard": "صعبة"
+            };
+            return labels[difficulty] || "متوسطة";
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تعبئة البيانات
+            document.getElementById('navMenu').innerHTML = renderNavigation(navigationData);
+            document.getElementById('mobileNavMenu').innerHTML = renderNavigation(navigationData);
+            document.getElementById('categoriesGrid').innerHTML = renderCategories(categoriesData);
+            document.getElementById('quickCategories').innerHTML = renderQuickCategories(quickCategoriesData);
+            document.getElementById('featuredRecipes').innerHTML = renderFeaturedRecipes(featuredRecipesData);
+            document.getElementById('newRecipes').innerHTML = renderNewRecipes(newRecipesData);
+            document.getElementById('cookingTips').innerHTML = renderCookingTips(cookingTipsData);
+            document.getElementById('howItWorks').innerHTML = renderHowItWorks(howItWorksData);
+            document.getElementById('quickLinks').innerHTML = renderQuickLinks(quickLinksData);
+            document.getElementById('popularCategories').innerHTML = renderPopularCategories(popularCategoriesData);
+            document.getElementById('footerLegal').innerHTML = renderFooterLegal(footerLegalData);
+
+            // إدارة القائمة المتنقلة
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // إغلاق القائمة عند النقر على رابط
+            document.querySelectorAll('#mobileNavMenu a').forEach(link => {
+                link.addEventListener('click', function() {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // البحث
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            searchBtn.addEventListener('click', function() {
+                const query = searchInput.value.trim();
+                if (query) {
+                    alert(`سيتم البحث عن: "${query}" - هذه ميزة بحث تجريبية`);
+                    // في التطبيق الحقيقي، هنا سيتم توجيه المستخدم لصفحة نتائج البحث
+                }
+            });
+
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchBtn.click();
+                }
+            });
+
+            // نموذج النشرة البريدية
+            const newsletterForm = document.getElementById('newsletterForm');
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('newsletterEmail').value;
+                if (email) {
+                    alert(`شكراً لاشتراكك! سيصلك آخر التحديثات على: ${email}`);
+                    newsletterForm.reset();
+                }
+            });
+
+            // إدارة النموذج المنبثق
+            const loginModal = document.getElementById('loginModal');
+            const closeLoginModal = document.getElementById('closeLoginModal');
+            const loginForm = document.getElementById('loginForm');
+
+            // هنا يمكن إضافة زر لتسجيل الدخول في المستقبل
+            closeLoginModal.addEventListener('click', function() {
+                loginModal.classList.add('hidden');
+            });
+
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('نموذج تسجيل الدخول - هذه ميزة تجريبية');
+                loginModal.classList.add('hidden');
+            });
+
+            // إغلاق النموذج بالنقر خارج المحتوى
+            loginModal.addEventListener('click', function(e) {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                }
+            });
+
+            // التنقل السلس
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href !== '#' && href !== '#!') {
+                        e.preventDefault();
+                        const targetElement = document.querySelector(href);
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 80,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // معاينة الوصفات
+            document.querySelectorAll('.view-recipe-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const recipeId = this.getAttribute('data-id');
+                    alert(`عرض وصفة: ${recipeId}\n\nهذه ميزة تجريبية. في التطبيق الحقيقي، سيتم توجيهك لصفحة الوصفة الكاملة.`);
+                });
+            });
+
+            // إضافة تأثيرات التمرير
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('header');
+                if (window.scrollY > 100) {
+                    header.classList.add('shadow-lg');
+                } else {
+                    header.classList.remove('shadow-lg');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
